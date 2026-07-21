@@ -36,13 +36,10 @@ const create = (req, res) => {
   const products = readProducts();
   const { nombre, descripcion, precio, stock, categoria, estado } = req.body;
 
-  if (!nombre || nombre.trim() === '') {
-    res.writeHead(400, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ error: 'El nombre es obligatorio' }));
-  }
+  const lastId = products.reduce((max, p) => (p.id > max ? p.id : max), 0);
 
-  const nuevoProducto = {
-    id: products.length + 1,
+  const newProduct = {
+    id: lastId + 1,
     nombre,
     descripcion,
     precio,
@@ -51,21 +48,50 @@ const create = (req, res) => {
     estado
   };
 
-  products.push(nuevoProducto);
+  products.push(newProduct);
   writeProducts(products);
 
   res.writeHead(201, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify(nuevoProducto));
+  res.end(JSON.stringify(newProduct));
 };
 
 const update = (req, res) => {
+  const id = req.params.id;
+  const products = readProducts();
+  const index = products.findIndex(p => p.id == id);
+
+  if (index === -1) {
+    res.writeHead(404, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Producto no encontrado' }));
+  }
+
+  products[index] = {
+    ...products[index],
+    ...req.body,
+    id: Number(id)
+  };
+
+  writeProducts(products);
+
   res.writeHead(200, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify({ mensaje: 'Actualizar producto' }));
+  res.end(JSON.stringify(products[index]));
 };
 
-const deleteProducto = (req, res) => {
+const deleteProduct = (req, res) => {
+  const id = req.params.id;
+  const products = readProducts();
+  const index = products.findIndex(p => p.id == id);
+
+  if (index === -1) {
+    res.writeHead(404, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Producto no encontrado' }));
+  }
+
+  products.splice(index, 1);
+  writeProducts(products);
+
   res.writeHead(200, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify({ mensaje: 'Eliminar producto' }));
+  res.end(JSON.stringify({ message: 'Producto eliminado' }));
 };
 
 module.exports = {
@@ -73,5 +99,5 @@ module.exports = {
   getById,
   create,
   update,
-  delete: deleteProducto
+  delete: deleteProduct
 };
