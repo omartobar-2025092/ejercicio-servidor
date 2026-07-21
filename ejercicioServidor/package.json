@@ -1,0 +1,11 @@
+{
+  "name": "ejercicioServidor",
+  "version": "1.0.0",
+  "description": "Servidor HTTP nativo con Node.js para CRUD de productos y clientes",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "",
+  "license": "ISC"
+}
